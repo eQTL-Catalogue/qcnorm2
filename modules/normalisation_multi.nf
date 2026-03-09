@@ -94,6 +94,7 @@ process format_majiq_inputs{
     $baseDir/bin/normalisation/format_majiq_inputs.py \
         -p $pheno_metadata \
         -m $quant_results_path/majiq/majiq_quantified_psis/majiq_quantified_psis.tsv.gz \
+        -e $quant_results_path/majiq/majiq_merged_modulised_events/alternative_intron.tsv \
         -s $sample_metadata \
         -o ${study_id}.${sample_group} \
         $keep_XY \
