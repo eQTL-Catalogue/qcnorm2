@@ -3,8 +3,6 @@
 import polars as pl
 import argparse
 
-
-
 def filter_phenotype( df: pl.DataFrame,
     phenotype_meta: pl.DataFrame, KEEP_XY=False):
 
@@ -56,7 +54,7 @@ def sample_qc(df: pl.DataFrame,
 
 
 
-def main(phenotype_metadata,psi_matrix,sample_metadata,QC,KEEP_XY):
+def main(phenotype_metadata,events_metadata,psi_matrix,sample_metadata,QC,KEEP_XY):
 
     print("Loading phenotype metadata...")
     ph_meta = (
@@ -122,6 +120,31 @@ def main(phenotype_metadata,psi_matrix,sample_metadata,QC,KEEP_XY):
         ["phenotype_id", "quant_id", "group_id", "gene_id"] + cols[3:13]
     )
 
+    # Add event annotation
+    ir_df = pl.read_csv(events_metadata, separator="\t").rename({
+    'lsv_id': 'quant_id'
+})
+    pheno_meta = pheno_meta.with_columns(
+        pl.col('phenotype_id')
+        .str.split(':')
+        .list.get(-1)
+        .alias('junction_coord')
+    )
+    pheno_meta = (
+        pheno_meta
+        .join(ir_df, on=['quant_id', 'junction_coord'], how='left')
+        .with_columns(
+            pl.when(
+                pl.col('junction_name').is_not_null()
+                & pl.col('junction_name').cast(pl.Utf8).str.contains('intron')
+            )
+            .then(pl.lit('retained_intron:') + pl.col('junction_coord').cast(pl.Utf8))
+            .otherwise(pl.lit('junction:') + pl.col('junction_coord').cast(pl.Utf8))
+            .alias('intron_id')
+        )
+        .drop('junction_name')
+    )
+
     # Filter phenotype matrix
     pheno = pheno.join(
         pheno_meta.select("phenotype_id"),
@@ -162,6 +185,9 @@ if __name__ == "__main__":
     parser.add_argument('-o', '--output_prefix', required=True, type=str, help="Output file prefix")
     parser.add_argument('-q', '--qc', type=str, help="")
     parser.add_argument('-x', '--keep_xy', type=str, help="")
+    parser.add_argument('-e', '--events_metadata', required=True,type=str,
+                        help="events metadata (alternative intron) from majiq moduliser.")
+
 
     args = parser.parse_args()
-    main(args.phenotype_metadata,args.psi_matrix,args.sample_metadata,args.qc,args.keep_xy)
+    main(args.phenotype_metadata, args.events_metadata, args.psi_matrix,args.sample_metadata,args.qc,args.keep_xy)

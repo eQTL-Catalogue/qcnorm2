@@ -94,14 +94,14 @@ workflow normalise {
     }
     else {
         normalise_RNAseq_ge(study_file_ge_ch, Channel.fromPath(params.ge_pheno_meta_path, checkIfExists: true).collect())
-        
+
         add_to_qtlmap_input_tsv(output_tsv_ch
             .join(normalise_RNAseq_ge.out.median_tpm_file, by: [0,1])
             .combine(normalise_RNAseq_ge.out.qtlmap_tsv_input_ch, by: [0,1]).transpose(), "ge")
-        
+
         if (!params.skip_exon_norm) {
             normalise_RNAseq_exon(normalise_RNAseq_ge.out.inputs_with_quant_tpm_ch, Channel.fromPath(params.exon_pheno_meta_path, checkIfExists: true).collect())
-        
+
             add_to_qtlmap_input_tsv(output_tsv_ch
                 .join(normalise_RNAseq_ge.out.median_tpm_file, by: [0,1])
                 .combine(normalise_RNAseq_exon.out.qtlmap_tsv_input_ch, by: [0,1]).transpose(), "exon")
@@ -112,7 +112,7 @@ workflow normalise {
             add_to_qtlmap_input_tsv(output_tsv_ch
                 .join(normalise_RNAseq_ge.out.median_tpm_file, by: [0,1])
                 .combine(normalise_RNAseq_tx.out.qtlmap_tsv_input_ch, by: [0,1]).transpose(), "tx")
-        } 
+        }
         if (!params.skip_txrev_norm) {
             normalise_RNAseq_txrev(normalise_RNAseq_ge.out.inputs_with_quant_tpm_ch, Channel.fromPath(params.txrev_pheno_meta_path, checkIfExists: true).collect())
 
@@ -121,7 +121,7 @@ workflow normalise {
                 .combine(normalise_RNAseq_txrev.out.qtlmap_tsv_input_ch, by: [0,1]).transpose(), "txrev")
         }
         if (!params.skip_leafcutter_norm) {
-            normalise_RNAseq_leafcutter(normalise_RNAseq_ge.out.inputs_with_quant_tpm_ch, 
+            normalise_RNAseq_leafcutter(normalise_RNAseq_ge.out.inputs_with_quant_tpm_ch,
                                         Channel.fromPath(params.leafcutter_transcript_meta, checkIfExists: true).collect(),
                                         Channel.fromPath(params.leafcutter_intron_annotation, checkIfExists: true).collect())
 
@@ -132,7 +132,8 @@ workflow normalise {
         }
 
         if (!params.skip_majiq_norm) {
-            format_majiq_inputs(study_file_ge_ch, Channel.fromPath(params.ge_pheno_meta_path, checkIfExists: true).collect())
+            format_majiq_inputs(study_file_ge_ch, Channel.fromPath(params.ge_pheno_meta_path, checkIfExists: true).collect(),
+                                )
             normalise_RNAseq_majiq(format_majiq_inputs.out.phenotype_matrix)
 
             add_to_qtlmap_input_tsv(output_tsv_ch
