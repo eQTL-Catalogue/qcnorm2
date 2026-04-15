@@ -69,7 +69,6 @@ def main(phenotype_metadata,events_metadata,psi_matrix,sample_metadata,QC,KEEP_X
 
     print("Loading phenotype matrix...")
     pheno = pl.read_csv(psi_matrix, separator="\t")
-    pheno = pheno.rename(lambda c: split_gtex_id(c) if c.startswith("GTEX") else c)
     pheno = (
         pheno
         .with_columns(
