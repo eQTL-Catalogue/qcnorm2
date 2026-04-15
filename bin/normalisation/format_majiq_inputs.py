@@ -162,7 +162,8 @@ def main(phenotype_metadata,events_metadata,psi_matrix,sample_metadata,QC,KEEP_X
     # QC filtering
     # -------------------------
     sm = pl.read_csv(sample_metadata, separator="\t", columns=["sample_id", "rna_qc_passed","genotype_qc_passed"])
-
+    print(sm.head(), flush=True)
+    print(pheno.head(), flush=True)
     if(KEEP_XY):
         pheno = filter_phenotype(pheno, pheno_meta,True)
     else:
@@ -191,4 +192,4 @@ if __name__ == "__main__":
 
 
     args = parser.parse_args()
-    main(args.phenotype_metadata, args.events_metadata, args.psi_matrix,args.sample_metadata,args.qc,args.keep_xy)
+    main(args.phenotype_metadata, args.events_metadata, args.psi_matrix, args.sample_metadata, args.qc, args.keep_xy)

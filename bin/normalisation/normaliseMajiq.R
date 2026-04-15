@@ -80,7 +80,9 @@ expression_matrix_path <- opt$p
 output_prefix <- opt$o
 
 message('Reading the phenotype matrix...')
-phm <- read.csv(expression_matrix_path, sep='\t')
+phm <- utils::read.delim(expression_matrix_path, quote = "", header = TRUE, stringsAsFactors = FALSE, check.names = FALSE) %>% base::as.data.frame()
+
+# phm <- read.csv(expression_matrix_path, sep='\t')
 message(paste0('# phenotypes before min exp filtering: ', nrow(phm)))
 
 if (is.null(opt$m)) {
